@@ -133,6 +133,7 @@ object OutputNegotiator {
         delegateSupportsPcm24: Boolean = true,
         knownSystemMixerRateHz: Int? = null,
         processingEnabled: Boolean = false,
+        experimentalBluetoothFloat: Boolean = false,
     ): OutputNegotiationResult {
         val decoder = DecoderDescriptor(
             name = decoderName,
@@ -171,6 +172,7 @@ object OutputNegotiator {
             delegateSupportsPcm24 = delegateSupportsPcm24,
             knownSystemMixerRateHz = knownSystemMixerRateHz,
             processingEnabled = processingEnabled,
+            experimentalBluetoothFloat = experimentalBluetoothFloat,
         )
 
         return OutputNegotiationResult(
@@ -196,6 +198,7 @@ object OutputNegotiator {
         delegateSupportsPcm24: Boolean,
         knownSystemMixerRateHz: Int?,
         processingEnabled: Boolean,
+        experimentalBluetoothFloat: Boolean,
     ): OutputDescriptor {
         val advertisesFloat = advertisedEncodings.contains(AudioFormat.ENCODING_PCM_FLOAT)
         val advertisesPcm24 = advertisedEncodings.contains(AudioFormat.ENCODING_PCM_24BIT_PACKED)
@@ -333,6 +336,7 @@ object OutputNegotiator {
             routeKind,
             advertisesHiRes,
             bluetoothCodecBitDepth = btCodecBitDepth,
+            experimentalBluetoothFloat = experimentalBluetoothFloat,
         ) && delegateSupportsFloat
         if (canUseFloat) {
             return OutputDescriptor(

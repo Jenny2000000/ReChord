@@ -123,6 +123,7 @@ internal object AudioPathPlanner {
         bluetoothCodecBitDepth: Int?,
         isDedicatedDap: Boolean = false,
         usbHiddenFallback: Boolean = false,
+        experimentalBluetoothFloat: Boolean = false,
     ): Boolean {
         val isExternalWiredOrUsb = routeKind == AudioRouting.Kind.USB ||
             routeKind == AudioRouting.Kind.WIRED ||
@@ -144,6 +145,7 @@ internal object AudioPathPlanner {
             routeKind = routeKind,
             advertisesPcmFloat = advertisesHiRes || directHiResSupported,
             bluetoothCodecBitDepth = bluetoothCodecBitDepth,
+            experimentalBluetoothFloat = experimentalBluetoothFloat,
         )
     }
 }

@@ -132,6 +132,26 @@ class OutputNegotiatorTest {
     }
 
     @Test
+    fun experimentalBluetoothFloatStillRequiresFloatCapableDelegate() {
+        fun negotiate(sink: Boolean, optIn: Boolean) = OutputNegotiator.negotiate(
+            source = flac96kHz24BitSource,
+            decoderName = "ffmpeg-flac",
+            sampleRateHz = 96000,
+            channelCount = 2,
+            routeKind = AudioRouting.Kind.BLUETOOTH,
+            deviceName = "Bluetooth headset",
+            advertisedEncodings = listOf(AudioFormat.ENCODING_PCM_16BIT),
+            advertisedSampleRates = listOf(44100, 48000),
+            requestedMode = OutputPcmMode.FLOAT_32,
+            delegateSupportsFloat = sink,
+            experimentalBluetoothFloat = optIn,
+        )
+        assertEquals(PcmEncoding.PCM_FLOAT, negotiate(true, true).output.encoding)
+        assertEquals(PcmEncoding.PCM_16BIT, negotiate(false, true).output.encoding)
+        assertEquals(PcmEncoding.PCM_16BIT, negotiate(true, false).output.encoding)
+    }
+
+    @Test
     fun bluetoothHiResCodecNegotiatesFloatWithoutAdvertisedFloat() {
         val ldac24 = BluetoothTelemetry(
             isConnected = true,

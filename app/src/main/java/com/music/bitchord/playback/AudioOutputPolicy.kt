@@ -41,10 +41,14 @@ internal object AudioOutputPolicy {
         routeKind: AudioRouting.Kind,
         advertisesPcmFloat: Boolean,
         bluetoothCodecBitDepth: Int? = null,
+        experimentalBluetoothFloat: Boolean = false,
     ): Boolean {
         if (routeKind == AudioRouting.Kind.PHONE) return false
         if (routeKind == AudioRouting.Kind.BLUETOOTH && (bluetoothCodecBitDepth ?: 0) > 16) return true
         if (requestedMode == OutputPcmMode.PCM_16) return false
+        // Explicit opt-in; this requests a float AudioTrack, not a verified hi-res codec.
+        if (experimentalBluetoothFloat && routeKind == AudioRouting.Kind.BLUETOOTH &&
+            requestedMode == OutputPcmMode.FLOAT_32 && bluetoothCodecBitDepth == null) return true
         return advertisesPcmFloat
     }
 

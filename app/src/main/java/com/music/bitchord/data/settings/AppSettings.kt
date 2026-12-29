@@ -557,6 +557,9 @@ object AppSettings {
     /** Experimental FLAC decoder preference, applied when players are recreated. */
     val preferFfmpegFlac = MutableStateFlow(false)
 
+    /** Opt-in attempt to use Float32 on Bluetooth when codec precision is not exposed. */
+    val experimentalBluetoothFloat = MutableStateFlow(false)
+
     /**
      * Android 14+ defaults to Android USB bit-perfect; Android 13 and below
      * (most DAPs) default to Direct USB. Both active modes also automatically
@@ -1538,6 +1541,7 @@ object AppSettings {
         automixSmartQueueOrder.value = prefs.getBoolean(KEY_AUTOMIX_SMART_QUEUE_ORDER, false)
         skipSilence.value = prefs.getBoolean(KEY_SKIP_SILENCE, false)
         preferFfmpegFlac.value = prefs.getBoolean("prefer_ffmpeg_flac", false)
+        experimentalBluetoothFloat.value = prefs.getBoolean("experimental_bluetooth_float", false)
         outputPcmMode.value = runCatching {
             OutputPcmMode.valueOf(
                 prefs.getString(KEY_OUTPUT_PCM_MODE, OutputPcmMode.AUTO.name)
@@ -3214,6 +3218,11 @@ object AppSettings {
         spotifySpdcToken.value = value
         putSecret(KEY_SPOTIFY_SPDC_TOKEN, value)
         SpotifyToken.invalidate()
+    }
+
+    fun setExperimentalBluetoothFloat(value: Boolean) {
+        experimentalBluetoothFloat.value = value
+        prefs.edit().putBoolean("experimental_bluetooth_float", value).apply()
     }
 
     fun setPreferFfmpegFlac(value: Boolean) {

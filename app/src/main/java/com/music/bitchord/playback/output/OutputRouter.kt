@@ -225,6 +225,7 @@ internal class OutputRouter(
             directSupport = directSupport,
             bluetoothTelemetry = btTelemetry,
             delegateSupportsFloat = floatOutput(),
+            experimentalBluetoothFloat = AppSettings.experimentalBluetoothFloat.value,
             // Never, on any route. `DefaultAudioSink.configure` inserts either
             // `ToFloatPcmAudioProcessor` or `ToInt16PcmAudioProcessor` for every
             // linear-PCM input encoding, so there is no packed-24-bit AudioTrack
@@ -313,6 +314,7 @@ internal class OutputRouter(
             isDedicatedDap = routeKind == AudioRouting.Kind.WIRED &&
                 (isBuiltInPromoted || DeviceProfiles.isDedicatedDap()),
             usbHiddenFallback = usbHiddenFallback,
+            experimentalBluetoothFloat = AppSettings.experimentalBluetoothFloat.value,
         )
     }
 

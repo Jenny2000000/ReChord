@@ -100,6 +100,21 @@ class AudioOutputPolicyTest {
     }
 
     @Test
+    fun experimentalBluetoothFloatOnlyOptsInForExplicitUnknownCodec() {
+        fun enabled(mode: OutputPcmMode, kind: AudioRouting.Kind, bits: Int?, optIn: Boolean = true) =
+            AudioOutputPolicy.shouldUseFloatOutput(
+                requestedMode = mode, routeKind = kind, advertisesPcmFloat = false,
+                bluetoothCodecBitDepth = bits, experimentalBluetoothFloat = optIn,
+            )
+        assertTrue(enabled(OutputPcmMode.FLOAT_32, AudioRouting.Kind.BLUETOOTH, null))
+        assertFalse(enabled(OutputPcmMode.FLOAT_32, AudioRouting.Kind.BLUETOOTH, null, false))
+        assertFalse(enabled(OutputPcmMode.FLOAT_32, AudioRouting.Kind.BLUETOOTH, 16))
+        assertFalse(enabled(OutputPcmMode.AUTO, AudioRouting.Kind.BLUETOOTH, null))
+        assertFalse(enabled(OutputPcmMode.PCM_16, AudioRouting.Kind.BLUETOOTH, null))
+        assertFalse(enabled(OutputPcmMode.FLOAT_32, AudioRouting.Kind.PHONE, null))
+    }
+
+    @Test
     fun bluetoothHiResCodecEnablesFloatRegardlessOfRequestedMode() {
         assertTrue(
             AudioOutputPolicy.shouldUseFloatOutput(

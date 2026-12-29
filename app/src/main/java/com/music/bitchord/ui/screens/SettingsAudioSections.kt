@@ -527,6 +527,21 @@ internal fun SettingsPlaybackSection(
                     onClick = { AppSettings.setPreferFfmpegFlac(!preferFfmpegFlac) },
                 )
             }
+            val experimentalBluetoothFloat by AppSettings.experimentalBluetoothFloat.collectAsStateWithLifecycle()
+            row("Bluetooth Float32 (experimental)", "bluetooth", "ssc", "float", "hi-res") {
+                SettingsRow(
+                    icon = SfIcons.Tune,
+                    title = "Bluetooth Float32 (experimental)",
+                    subtitle = "Requires 32-bit float output precision · Restart app to apply · Not lossless",
+                    trailing = {
+                        IosSwitch(
+                            checked = experimentalBluetoothFloat,
+                            onCheckedChange = AppSettings::setExperimentalBluetoothFloat,
+                        )
+                    },
+                    onClick = { AppSettings.setExperimentalBluetoothFloat(!experimentalBluetoothFloat) },
+                )
+            }
             val bitPerfectTitle = stringResource(R.string.bit_perfect_output)
             row(bitPerfectTitle, "usb", "dac", "exclusive", "hi-res", "bitperfect") {
                 BitPerfectOutputRow(prefs = prefs, blockReason = blockReason)
