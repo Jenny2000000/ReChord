@@ -511,6 +511,22 @@ internal fun SettingsPlaybackSection(
                     )
                 }
             }
+            val preferFfmpegFlac by AppSettings.preferFfmpegFlac.collectAsStateWithLifecycle()
+            row("FLAC decoder", "ffmpeg", "decoder", "flac", "pcm", "hi-res") {
+                SettingsRow(
+                    icon = SfIcons.Tune,
+                    title = "FLAC decoder",
+                    subtitle = (if (preferFfmpegFlac) "FFmpeg preferred" else "Android (automatic)") +
+                        " · Restart app to apply",
+                    trailing = {
+                        IosSwitch(
+                            checked = preferFfmpegFlac,
+                            onCheckedChange = AppSettings::setPreferFfmpegFlac,
+                        )
+                    },
+                    onClick = { AppSettings.setPreferFfmpegFlac(!preferFfmpegFlac) },
+                )
+            }
             val bitPerfectTitle = stringResource(R.string.bit_perfect_output)
             row(bitPerfectTitle, "usb", "dac", "exclusive", "hi-res", "bitperfect") {
                 BitPerfectOutputRow(prefs = prefs, blockReason = blockReason)

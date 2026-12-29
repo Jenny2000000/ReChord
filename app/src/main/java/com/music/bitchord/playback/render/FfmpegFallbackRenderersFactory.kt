@@ -13,6 +13,7 @@ import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.MediaCodecAudioRenderer
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import com.music.bitchord.playback.dsd.DsdPassthroughAudioRenderer
+import com.music.bitchord.data.settings.AppSettings
 import kotlinx.coroutines.flow.first
 
 /**
@@ -40,6 +41,8 @@ import kotlinx.coroutines.flow.first
  * same decoder, or the proof is of something else.
  */
 internal open class FfmpegFallbackRenderersFactory(context: Context) : DefaultRenderersFactory(context) {
+    private val preferFfmpegFlac = AppSettings.preferFfmpegFlac.value
+
     protected open fun onSourceFormat(format: Format) = Unit
 
 
@@ -57,7 +60,7 @@ internal open class FfmpegFallbackRenderersFactory(context: Context) : DefaultRe
         super.buildAudioRenderers(
             context,
             extensionRendererMode,
-            withoutUnreliablePlatformDecoders(mediaCodecSelector),
+            withoutUnreliablePlatformDecoders(mediaCodecSelector, preferFfmpegFlac),
             enableDecoderFallback,
             audioSink,
             eventHandler,
@@ -67,7 +70,7 @@ internal open class FfmpegFallbackRenderersFactory(context: Context) : DefaultRe
         val platform = (first until out.size).firstOrNull { out[it] is MediaCodecAudioRenderer }
         if (platform != null) {
             out[platform] = object : MediaCodecAudioRenderer(
-                context, withoutUnreliablePlatformDecoders(mediaCodecSelector), enableDecoderFallback,
+                context, withoutUnreliablePlatformDecoders(mediaCodecSelector, preferFfmpegFlac), enableDecoderFallback,
                 eventHandler, eventListener, audioSink,
             ) {
                 override fun onOutputFormatChanged(format: Format, mediaFormat: android.media.MediaFormat?) {
@@ -78,7 +81,9 @@ internal open class FfmpegFallbackRenderersFactory(context: Context) : DefaultRe
                 }
             }
         }
-        out.add(FfmpegAudioRenderer(eventHandler, eventListener, audioSink))
+        out.add(FfmpegAudioRenderer(eventHandler, eventListener, audioSink).apply {
+            setSourceFormatListener { format -> onSourceFormat(format) }
+        })
         out.add(DsdPassthroughAudioRenderer(eventHandler, eventListener, audioSink))
     }
 }
@@ -94,11 +99,16 @@ internal open class FfmpegFallbackRenderersFactory(context: Context) : DefaultRe
  * misbehave mid-track, and a codec that fails mid-playback is never retried
  * on the next renderer.
  */
-private fun withoutUnreliablePlatformDecoders(selector: MediaCodecSelector) =
+private fun withoutUnreliablePlatformDecoders(
+    selector: MediaCodecSelector,
+    preferFfmpegFlac: Boolean,
+) =
     MediaCodecSelector { mimeType, requiresSecureDecoder, requiresTunnelingDecoder ->
         val ffmpegFirst = when (mimeType) {
             MimeTypes.AUDIO_ALAC -> ffmpegDecodesAlac
             MimeTypes.AUDIO_AC4 -> ffmpegDecodesAc4
+            MimeTypes.AUDIO_FLAC -> preferFfmpegFlac && !requiresSecureDecoder &&
+                !requiresTunnelingDecoder && ffmpegDecodesFlac
             else -> false
         }
         if (ffmpegFirst) {
@@ -116,3 +126,5 @@ private fun withoutUnreliablePlatformDecoders(selector: MediaCodecSelector) =
 private val ffmpegDecodesAlac by lazy { FfmpegLibrary.supportsFormat(MimeTypes.AUDIO_ALAC) }
 
 private val ffmpegDecodesAc4 by lazy { FfmpegLibrary.supportsFormat(MimeTypes.AUDIO_AC4) }
+
+private val ffmpegDecodesFlac by lazy { FfmpegLibrary.supportsFormat(MimeTypes.AUDIO_FLAC) }

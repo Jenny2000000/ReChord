@@ -27,6 +27,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import android.content.Context;
 import android.os.Handler;
+import java.util.function.Consumer;
 import androidx.annotation.Nullable;
 import androidx.media3.common.C;
 import androidx.media3.common.Format;
@@ -47,6 +48,11 @@ import androidx.media3.exoplayer.audio.DefaultAudioSink;
 public final class FfmpegAudioRenderer extends DecoderAudioRenderer<FfmpegAudioDecoder> {
 
   private static final String TAG = "FfmpegAudioRenderer";
+  @Nullable private Consumer<Format> sourceFormatListener;
+
+  public void setSourceFormatListener(@Nullable Consumer<Format> listener) {
+    sourceFormatListener = listener;
+  }
 
   /** The number of input and output buffers. */
   private static final int NUM_BUFFERS = 16;
@@ -165,6 +171,9 @@ public final class FfmpegAudioRenderer extends DecoderAudioRenderer<FfmpegAudioD
         new FfmpegAudioDecoder(
             format, NUM_BUFFERS, NUM_BUFFERS, initialInputBufferSize, shouldOutputFloat(format));
     TraceUtil.endSection();
+    if (sourceFormatListener != null) {
+      sourceFormatListener.accept(format);
+    }
     return decoder;
   }
 
